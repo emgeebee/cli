@@ -2,6 +2,7 @@
 
 import { fetchBbcJson, toYmd } from "./bbc";
 import { getConfigPath, readPhoneCliConfig } from "./config";
+import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 import {
   competitionAllowed,
   competitionLabel,
@@ -1046,6 +1047,7 @@ async function main(): Promise<void> {
       usage();
       return;
     }
+    await ensureSharedConfigLoaded();
     if ("defaultThreeDays" in parsed && parsed.defaultThreeDays) {
       for (const row of defaultThreeDayRows()) {
         await fixturesForDay(row.ymd, row.relative);

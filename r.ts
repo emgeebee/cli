@@ -1,10 +1,21 @@
 #!/usr/bin/env node
 
 import { buildCli } from "./rail/buildCli";
+import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 import { formatAppError, toAppError } from "./rail/lib/errors";
 
-void buildCli()
-  .parseAsync([process.argv[0] ?? "node", process.argv[1] ?? "r", ...process.argv.slice(2)])
+const railArgs = process.argv.slice(2);
+void (railArgs.includes("--help") || railArgs.includes("-h")
+  ? Promise.resolve()
+  : ensureSharedConfigLoaded()
+)
+  .then(() =>
+    buildCli().parseAsync([
+      process.argv[0] ?? "node",
+      process.argv[1] ?? "r",
+      ...railArgs,
+    ]),
+  )
   .catch((error: unknown) => {
     const message = formatAppError(toAppError(error));
     process.stderr.write(`${message}\n`);

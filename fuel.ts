@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { buildCli } from "./fuel/buildCli";
+import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 import { handleCliRuntimeError } from "./fuel/lib/cliRuntime";
 import { createAppError } from "./fuel/lib/errors";
 import { loadStationListsConfig, STATIONS_API_URL } from "./fuel/lib/listConfig";
@@ -56,7 +57,11 @@ const partitionGlobalFlags = (
 };
 
 void (async () => {
-  let cliArguments = normalizeLegacyListOption(process.argv.slice(2));
+  const rawArgs = process.argv.slice(2);
+  if (!rawArgs.includes("--help") && !rawArgs.includes("-h")) {
+    await ensureSharedConfigLoaded();
+  }
+  let cliArguments = normalizeLegacyListOption(rawArgs);
 
   try {
     const { globals, rest } = partitionGlobalFlags(cliArguments);

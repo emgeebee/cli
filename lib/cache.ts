@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 
 import { readPhoneCliConfig, writePhoneCliConfig } from "../config";
 import { getDocument, readOptionalDocsToken, saveDocument } from "./docsApi";
+import { flushSharedConfig } from "./sharedConfig";
 
 const CACHE_DIR_NAME = "phone_cli";
 const FLUSH_DEBOUNCE_MS = 500;
@@ -386,8 +387,18 @@ function cancelServiceFlushTimer(service: ServiceName): void {
   flushTimers[service] = undefined;
 }
 
+async function flushPendingSharedConfig(): Promise<void> {
+  try {
+    await flushSharedConfig();
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`Config sync failed: ${message}`);
+  }
+}
+
 export async function flushServiceCache(service: ServiceName): Promise<void> {
   cancelServiceFlushTimer(service);
+  await flushPendingSharedConfig();
   if (!dirty.has(service)) return;
   const token = await readOptionalDocsToken();
   if (!token) {

@@ -77,6 +77,19 @@ curl -X PUT 'https://1q1v3hm1n2.execute-api.us-west-2.amazonaws.com/prod/docs/ph
   }'
 ```
 
+## Shared config
+
+`phone-cli-config` stores `~/.phone_cli.json` so every device uses the same settings. That includes the EDF access token and refresh token: the access token lasts about an hour, and refreshing it rotates the refresh token, so a copy that only lives on one machine goes stale.
+
+Each device still keeps these locally:
+
+- `cal.token` — authenticates the docs API, so it cannot live in the document it unlocks
+- `cacheDir` — path on this machine
+
+On startup a command pulls the shared document (creating it from the local file the first time). Edits on a device that has not diverged are pushed; if both sides changed, the shared copy wins. A refreshed EDF session is written back immediately.
+
+Sync state for conflict checks is `~/.phone_cli.sync.json` (a content hash and timestamp, not a second copy of the secrets).
+
 ## Service documents
 
 | Document id | Service | `data` fields |

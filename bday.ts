@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { buildBdayTableLines, DATES_API_URL, fetchBdayConfig, type BdayConfig } from "./lib/bdayApi";
+import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 function usage(): void {
   console.log("Usage:");
   console.log("  bday");
@@ -36,6 +37,7 @@ async function main(): Promise<void> {
       throw new Error("This command takes no arguments.");
     }
 
+    await ensureSharedConfigLoaded();
     const config = await loadBdayConfig();
     printBdayTable(config);
   } catch (error: unknown) {

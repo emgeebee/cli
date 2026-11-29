@@ -10,6 +10,7 @@ import {
   type TemperatureReading,
   type TemperatureResponse,
 } from "./lib/tempApi";
+import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 import { formatTemperatureText } from "./lib/temperatureColours";
 const BBC_WEATHER_OVERLAY_URL =
   "https://weather-broker-cdn.api.bbci.co.uk/en/maps/forecasts-observations?locations=CM2";
@@ -416,6 +417,7 @@ async function main(): Promise<void> {
       throw new Error("This command takes no arguments.");
     }
 
+    await ensureSharedConfigLoaded();
     const nowMs = Date.now();
     const [data, bbcOutdoorResult]: [TemperatureResponse, BbcOutdoorData | Error] = await Promise.all([
       fetchTemperatureHistory(),

@@ -6,6 +6,7 @@ import {
   sanitizeWeatherLocation,
 } from "./lib/bbcWeather";
 import { flushServiceCache } from "./lib/cache";
+import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 import { buildFullWeatherLines, type WeatherResponse } from "./lib/wApi";
 
 function usage(): void {
@@ -40,6 +41,11 @@ function parseArgs(argv: string[]): { help?: true; postcode?: string } {
 
 async function main(): Promise<void> {
   try {
+    if (process.argv[2] === "--help" || process.argv[2] === "-h") {
+      usage();
+      return;
+    }
+    await ensureSharedConfigLoaded();
     const parsed = parseArgs(process.argv);
     if (parsed.help) {
       usage();

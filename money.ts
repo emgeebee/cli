@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { getConfigPath } from "./config";
+import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 import { moneyForToday, resolveBudget } from "./lib/moneyApi";
 
 function usage(): void {
@@ -21,6 +22,7 @@ async function main(): Promise<void> {
       throw new Error("This command takes no arguments.");
     }
 
+    await ensureSharedConfigLoaded();
     const startAmount = resolveBudget();
     const { dayOfMonth, remaining } = moneyForToday(startAmount);
     console.log(`Day ${dayOfMonth}: ${remaining}`);

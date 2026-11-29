@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { toYmd } from "./bbc";
+import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 import {
   cricketFixtureLines,
   fetchTodayCricket,
@@ -33,6 +34,7 @@ async function main(): Promise<void> {
       throw new Error("This command takes no arguments.");
     }
 
+    await ensureSharedConfigLoaded();
     const today = toYmd(new Date());
     const data = await fetchTodayCricket(today);
     printFixtures(data, today);

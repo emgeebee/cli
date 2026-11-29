@@ -5,6 +5,7 @@
  *        node cal.js [month] [year] -> single month
  */
 import { getConfigPath } from "./config";
+import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 import {
   buildCalendarLegendLine,
   buildCalendarLines,
@@ -39,6 +40,7 @@ function parseArgs(): { months: MonthDef[] } {
 }
 
 async function main(): Promise<void> {
+  await ensureSharedConfigLoaded();
   let token: string;
   let birthdayMonthDays: Set<string>;
   try {

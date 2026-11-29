@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { ensureOctoCacheLoaded, ensureSolarCacheLoaded, flushAllServiceCaches } from "./lib/cache";
+import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 import { getConfigPath } from "./config";
 import {
   fetchBbcWeatherAggregated,
@@ -1773,6 +1774,7 @@ async function main(): Promise<void> {
     throw new Error("status does not take arguments.");
   }
 
+  await ensureSharedConfigLoaded();
   if (process.stdout.isTTY) {
     await runLive();
     return;

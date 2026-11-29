@@ -8,6 +8,7 @@ import {
   readPhoneCliConfig,
   writePhoneCliConfig,
 } from "../config";
+import { ensureSharedConfigLoaded, flushSharedConfig } from "./sharedConfig";
 
 /** Cached gas prices — YYYY-MM-DD to unit rate slot(s) for that UK day. */
 export type GasPriceCache = Record<string, OctopusRate[]>;
@@ -289,12 +290,17 @@ function jwtExpiryMs(token: string): number | null {
   }
 }
 
-function persistEdfRefreshToken(refreshToken: string): void {
+/** Persist the short-lived access token and rotated refresh token, then share them. */
+async function persistEdfSession(token: string, refreshToken: string | null): Promise<void> {
   const config = readPhoneCliConfig();
   const edf = { ...(config.edf || {}) };
-  if (String(edf.refreshToken || "") === refreshToken) return;
-  edf.refreshToken = refreshToken;
+  const tokenChanged = String(edf.token || "") !== token;
+  const refreshChanged = Boolean(refreshToken) && String(edf.refreshToken || "") !== refreshToken;
+  if (!tokenChanged && !refreshChanged) return;
+  if (tokenChanged) edf.token = token;
+  if (refreshChanged && refreshToken) edf.refreshToken = refreshToken;
   writePhoneCliConfig({ ...config, edf });
+  await flushSharedConfig();
 }
 
 type ObtainKrakenTokenResult = {
@@ -345,6 +351,13 @@ async function obtainKrakenToken(input: Record<string, string>): Promise<ObtainK
 /**
  * Resolve a usable EDF access token, refreshing via refreshToken (or email/password) as needed.
  */
+function rememberEdfAccessToken(token: string, now: Date): string | null {
+  const expiresAtMs = jwtExpiryMs(token) ?? now.getTime() + 55 * 60_000;
+  if (expiresAtMs - 60_000 <= now.getTime()) return null;
+  edfAccessTokenCache = { token, expiresAtMs };
+  return token;
+}
+
 export async function resolveEdfAccessToken(now: Date = new Date()): Promise<string> {
   const skewMs = 60_000;
   if (
@@ -356,27 +369,45 @@ export async function resolveEdfAccessToken(now: Date = new Date()): Promise<str
   if (edfAccessTokenInFlight) return edfAccessTokenInFlight;
 
   edfAccessTokenInFlight = (async () => {
-    const cfg = resolveEdfCredentialConfig();
+    await ensureSharedConfigLoaded();
+    let cfg = resolveEdfCredentialConfig();
     if (cfg.token) {
-      const expiresAtMs = jwtExpiryMs(cfg.token) ?? now.getTime() + 55 * 60_000;
-      if (expiresAtMs - skewMs > now.getTime()) {
-        edfAccessTokenCache = { token: cfg.token, expiresAtMs };
-        return cfg.token;
-      }
+      const reusable = rememberEdfAccessToken(cfg.token, now);
+      if (reusable) return reusable;
     }
 
-    let obtained: ObtainKrakenTokenResult;
-    if (cfg.refreshToken) {
-      obtained = await obtainKrakenToken({ refreshToken: cfg.refreshToken });
-    } else if (cfg.email && cfg.password) {
-      obtained = await obtainKrakenToken({ email: cfg.email, password: cfg.password });
-    } else if (cfg.token) {
-      // Configured static token is expired and no refresh path exists.
-      throw new Error(
-        "EDF access token expired. Add edf.refreshToken (or email/password) to renew it.",
-      );
-    } else {
+    // Another device may have refreshed while this token was expiring.
+    await ensureSharedConfigLoaded({ refresh: true });
+    cfg = resolveEdfCredentialConfig();
+    if (cfg.token) {
+      const reusable = rememberEdfAccessToken(cfg.token, now);
+      if (reusable) return reusable;
+    }
+
+    const obtain = async (): Promise<ObtainKrakenTokenResult> => {
+      if (cfg.refreshToken) return obtainKrakenToken({ refreshToken: cfg.refreshToken });
+      if (cfg.email && cfg.password) {
+        return obtainKrakenToken({ email: cfg.email, password: cfg.password });
+      }
+      if (cfg.token) {
+        throw new Error(
+          "EDF access token expired. Add edf.refreshToken (or email/password) to renew it.",
+        );
+      }
       throw new Error("Missing EDF credentials for token refresh.");
+    };
+
+    let obtained: ObtainKrakenTokenResult;
+    try {
+      obtained = await obtain();
+    } catch (error) {
+      await ensureSharedConfigLoaded({ refresh: true });
+      cfg = resolveEdfCredentialConfig();
+      if (cfg.token) {
+        const reusable = rememberEdfAccessToken(cfg.token, new Date());
+        if (reusable) return reusable;
+      }
+      obtained = await obtain();
     }
 
     const token = String(obtained.token || "").trim();
@@ -387,9 +418,7 @@ export async function resolveEdfAccessToken(now: Date = new Date()): Promise<str
     edfAccessTokenCache = { token, expiresAtMs };
 
     const nextRefresh = String(obtained.refreshToken || "").trim();
-    if (nextRefresh) {
-      persistEdfRefreshToken(nextRefresh);
-    }
+    await persistEdfSession(token, nextRefresh || null);
     return token;
   })();
 

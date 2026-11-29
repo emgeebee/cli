@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import { flushServiceCache } from "./lib/cache";
+import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 import { applyEnergyMonthlyBackfill } from "./lib/energyMonthlyBackfill";
 import { loadEnergyDashboardData } from "./lib/energyDashboard";
 import { yearlySummaryRowsFromMonthly } from "./lib/energyYearly";
@@ -32,6 +33,7 @@ async function main(): Promise<void> {
       usage();
       return;
     }
+    await ensureSharedConfigLoaded();
     if (args[0] === "--backfill-energy-monthly") {
       if (args.length > 1) {
         throw new Error("--backfill-energy-monthly takes no extra arguments.");

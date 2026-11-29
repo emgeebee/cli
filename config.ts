@@ -24,12 +24,14 @@ export type PhoneCliConfig = {
 
 const CONFIG_FILE = ".phone_cli.json";
 
+/** In-process view after a shared-config sync. Null until the first adopt/write. */
+let memoryConfig: PhoneCliConfig | null = null;
+
 export function getConfigPath(): string {
   return join(homedir(), CONFIG_FILE);
 }
 
-export function readPhoneCliConfig(): PhoneCliConfig {
-  const path = getConfigPath();
+function parseConfigFile(path: string): PhoneCliConfig {
   try {
     const raw = readFileSync(path, "utf8");
     const parsed = JSON.parse(raw) as unknown;
@@ -51,8 +53,34 @@ export function readPhoneCliConfig(): PhoneCliConfig {
   }
 }
 
-export function writePhoneCliConfig(config: PhoneCliConfig): void {
+/** Always read `~/.phone_cli.json`, ignoring the in-process synced copy. */
+export function readLocalPhoneCliConfig(): PhoneCliConfig {
+  return parseConfigFile(getConfigPath());
+}
+
+export function readPhoneCliConfig(): PhoneCliConfig {
+  return memoryConfig ?? readLocalPhoneCliConfig();
+}
+
+export function adoptPhoneCliConfig(config: PhoneCliConfig): void {
+  memoryConfig = config;
+}
+
+export function writePhoneCliConfig(
+  config: PhoneCliConfig,
+  options?: { pushShared?: boolean },
+): void {
+  memoryConfig = config;
   const path = getConfigPath();
   writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`, "utf8");
+  if (options?.pushShared === false) return;
+  void import("./lib/sharedConfig")
+    .then((mod) => {
+      mod.scheduleSharedConfigPush();
+    })
+    .catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(`Config sync failed: ${message}`);
+    });
 }
 
