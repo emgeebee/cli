@@ -81,7 +81,15 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   let cmd = args[0];
 
-  if (!cmd || cmd === "--help" || cmd === "-h") {
+  if (!cmd) {
+    if (process.stdin.isTTY && process.stdout.isTTY) {
+      runSubcommand("i", []);
+    }
+    printUsage();
+    return;
+  }
+
+  if (cmd === "--help" || cmd === "-h") {
     printUsage();
     return;
   }

@@ -80,6 +80,10 @@ bday
 money
 ```
 
+Running `phone-cli` or `l` without arguments opens the interactive command
+picker in a terminal. Without a TTY, it prints usage instead. Use
+`phone-cli --help` to display usage explicitly.
+
 Each CLI writes the package version to stderr when it starts, and the version
 and completion timestamp (UTC) when it exits. Command output, including piped
 JSON, remains on stdout. Launcher commands produce one pair of logs for the

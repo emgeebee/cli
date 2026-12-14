@@ -34,6 +34,16 @@ test("direct and launcher invocations log once without changing stdout", () => {
   assertLogs(launched.stderr);
 });
 
+test("no arguments and help show usage without prompting in non-interactive use", () => {
+  for (const args of [[], ["--help"], ["-h"]]) {
+    const result = run("phone_cli", args);
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /phone_cli commands:/);
+    assert.doesNotMatch(result.stdout, /Run which script\?/);
+    assertLogs(result.stderr);
+  }
+});
+
 test("JSON output remains parseable and failures retain their status", () => {
   const result = run("r", ["search", "--stdin"], "");
   assert.notEqual(result.status, 0);
