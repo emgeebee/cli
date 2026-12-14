@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+
+import "./lib/cliWrapper";
 /**
  * Print a month calendar to the terminal (similar to the `cal` command).
  * Usage: node cal.js                 -> previous 2 months, current, next 10 months

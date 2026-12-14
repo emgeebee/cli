@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import "./lib/cliWrapper";
 import { input, select } from "@inquirer/prompts";
 
 import { LAUNCHER_COMMANDS, runLauncherCommand } from "./lib/commands";

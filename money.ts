@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import "./lib/cliWrapper";
 import { getConfigPath } from "./config";
 import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 import { moneyForToday, resolveBudget } from "./lib/moneyApi";

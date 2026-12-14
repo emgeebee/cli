@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
+import { childWrapperEnv } from "./cliWrapper";
 
 export type LauncherCommand = {
   value: number;
@@ -35,6 +36,7 @@ export function runLauncherCommand(command: LauncherCommand): number {
   const scriptPath = join(__dirname, `${command.cmd}.js`);
   const result = spawnSync(process.execPath, [scriptPath, ...launcherArgs(command)], {
     stdio: "inherit",
+    env: childWrapperEnv(),
   });
   return result.status ?? 1;
 }

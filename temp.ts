@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import "./lib/cliWrapper";
 import stripAnsi from "strip-ansi";
 import stringWidth from "string-width";
 import { z } from "zod";

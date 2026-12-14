@@ -1,6 +1,14 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";
+import {
+  createScanner,
+  parseTree,
+  printParseErrorCode,
+  stripComments,
+  SyntaxKind,
+  type ParseError,
+} from "jsonc-parser";
 
 export type CliConfig = Record<string, unknown>;
 
@@ -34,7 +42,28 @@ export function getConfigPath(): string {
 function parseConfigFile(path: string): PhoneCliConfig {
   try {
     const raw = readFileSync(path, "utf8");
-    const parsed = JSON.parse(raw) as unknown;
+    const errors: ParseError[] = [];
+    parseTree(raw, errors, { allowTrailingComma: true });
+    if (errors.length > 0) {
+      const error = errors[0]!;
+      const precedingLines = raw.slice(0, error.offset).split(/\r\n|\r|\n/);
+      const line = precedingLines.length;
+      const column = precedingLines[line - 1]!.length + 1;
+      throw new Error(`Invalid JSON: ${printParseErrorCode(error.error)} at line ${line}, column ${column}.`);
+    }
+    // Let JSON.parse construct objects so keys such as "__proto__" remain ordinary properties.
+    const json = stripComments(raw, " ").split("");
+    const scanner = createScanner(json.join(""), true);
+    let previous = SyntaxKind.Unknown;
+    let previousOffset = 0;
+    for (let token = scanner.scan(); token !== SyntaxKind.EOF; token = scanner.scan()) {
+      if (previous === SyntaxKind.CommaToken && (token === SyntaxKind.CloseBraceToken || token === SyntaxKind.CloseBracketToken)) {
+        json[previousOffset] = " ";
+      }
+      previous = token;
+      previousOffset = scanner.getTokenOffset();
+    }
+    const parsed: unknown = JSON.parse(json.join(""));
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       throw new Error("Top-level JSON must be an object.");
     }

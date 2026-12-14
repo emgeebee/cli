@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 
+import "./lib/cliWrapper";
 import { buildCli } from "./fuel/buildCli";
+import { correctSubcommand } from "./lib/commandPicker";
 import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 import { handleCliRuntimeError } from "./fuel/lib/cliRuntime";
 import { createAppError } from "./fuel/lib/errors";
@@ -79,6 +81,7 @@ void (async () => {
       cliArguments = [...globals, ...rest];
     }
 
+    cliArguments = await correctSubcommand(cliArguments, ["near", "station", "list"], [...GLOBAL_FLAGS_WITHOUT_VALUE]);
     await buildCli().parseAsync([process.argv[0] ?? "node", process.argv[1] ?? "fuel", ...cliArguments]);
   } catch (error: unknown) {
     handleCliRuntimeError(error, cliArguments);

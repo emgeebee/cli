@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 
+import "./lib/cliWrapper";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
+import { childWrapperEnv } from "./lib/cliWrapper";
+import { pickUnknownCommand } from "./lib/commandPicker";
 
 const COMMANDS = new Set([
   "i",
@@ -67,13 +70,16 @@ function printUsage(): void {
 function runSubcommand(command: string, args: string[]): never {
   const entry = COMMAND_ENTRYPOINTS[command] ?? command;
   const scriptPath = join(__dirname, `${entry}.js`);
-  const result = spawnSync(process.execPath, [scriptPath, ...args], { stdio: "inherit" });
+  const result = spawnSync(process.execPath, [scriptPath, ...args], {
+    stdio: "inherit",
+    env: childWrapperEnv(),
+  });
   process.exit(result.status ?? 1);
 }
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
-  const cmd = args[0];
+  let cmd = args[0];
 
   if (!cmd || cmd === "--help" || cmd === "-h") {
     printUsage();
@@ -81,16 +87,23 @@ async function main(): Promise<void> {
   }
 
   if (!COMMANDS.has(cmd)) {
-    console.error(`Unknown command: ${cmd}`);
-    console.error("");
-    printUsage();
-    process.exit(1);
+    const selected = await pickUnknownCommand(cmd, [...COMMANDS], args);
+    if (!selected) {
+      console.error(`Unknown command: ${cmd}`);
+      console.error("");
+      printUsage();
+      process.exit(1);
+    }
+    cmd = selected;
   }
 
   runSubcommand(cmd, args.slice(1));
 }
 
-void main();
+void main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
+});
 
 export {};
 

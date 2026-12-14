@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import "./lib/cliWrapper";
 import { fetchBbcJson, toYmd } from "./bbc";
 import { getConfigPath, readPhoneCliConfig } from "./config";
 import { ensureSharedConfigLoaded } from "./lib/sharedConfig";

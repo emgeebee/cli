@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 
+import "./lib/cliWrapper";
 import {
   legacyCmdTarget,
   triggerCmdTarget,
   triggerWfhToggle,
 } from "./lib/cmdApi";
 import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
+import { pickUnknownCommand } from "./lib/commandPicker";
+
+const COMMANDS = ["slon", "slof", "smon", "smof", "shon", "shof", "blon", "blof", "wfh"];
 
 function usage(): void {
   console.log("Usage:");
@@ -36,8 +40,17 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
+  let code = args[0].toLowerCase();
+  if (!COMMANDS.includes(code)) {
+    code = await pickUnknownCommand(args[0], COMMANDS, args) ?? code;
+  }
+  if (!COMMANDS.includes(code)) {
+    console.error(`Unknown command: ${args[0]}`);
+    console.error("");
+    usage();
+    process.exit(1);
+  }
   await ensureSharedConfigLoaded();
-  const code = args[0].toLowerCase();
   if (code === "wfh") {
     const { message } = await triggerWfhToggle();
     console.log(message);

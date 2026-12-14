@@ -80,6 +80,15 @@ bday
 money
 ```
 
+Each CLI writes the package version to stderr when it starts, and the version
+and completion timestamp (UTC) when it exits. Command output, including piped
+JSON, remains on stdout. Launcher commands produce one pair of logs for the
+whole invocation.
+
+When run interactively, an unknown `phone-cli` command or `fuel`, `r`, or `cmd`
+subcommand offers a "Did you mean" picker. Existing arguments are preserved.
+Non-interactive invocations keep their normal error behavior.
+
 ## ball
 
 ### Usage (ball)
@@ -187,7 +196,10 @@ octo
 
 `OCTOPUS_BASIC_AUTH_TOKEN` can be either a raw Octopus API key (for example `sk_live_...`) or a pre-encoded Basic auth token.
 
-You can also store per-CLI settings in `~/.phone_cli.json`:
+You can also store per-CLI settings in `~/.phone_cli.json`. The config accepts
+JSON comments and trailing commas; other syntax errors are reported with a
+line and column. When the CLI updates the config, it writes standard JSON and
+removes comments and trailing commas.
 
 ```json
 {

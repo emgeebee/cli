@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import "./lib/cliWrapper";
 import { buildBdayTableLines, DATES_API_URL, fetchBdayConfig, type BdayConfig } from "./lib/bdayApi";
 import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 function usage(): void {

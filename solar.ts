@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import "./lib/cliWrapper";
 import { z } from "zod";
 
 import { flushServiceCache } from "./lib/cache";

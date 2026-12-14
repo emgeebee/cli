@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import "./lib/cliWrapper";
+import { useManagedSignals } from "./lib/cliWrapper";
 import { ensureOctoCacheLoaded, ensureSolarCacheLoaded, flushAllServiceCaches } from "./lib/cache";
 import { ensureSharedConfigLoaded } from "./lib/sharedConfig";
 import { getConfigPath } from "./config";
@@ -1755,6 +1757,7 @@ async function runLive(): Promise<void> {
     });
   };
 
+  useManagedSignals();
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
 

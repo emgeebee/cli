@@ -1,6 +1,6 @@
 {
   "name": "@emgeebee/phone_cli",
-  "version": "3.31.0",
+  "version": "3.32.0",
   "description": "mats useful cli scripts",
   "main": "dist/phone_cli.js",
   "bin": {
@@ -28,7 +28,7 @@
   "scripts": {
     "build": "pnpm run typecheck && pnpm run bundle",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "bundle": "rm -rf dist && mkdir -p dist && esbuild phone_cli.ts i.ts status.ts ball.ts cal.ts w.ts cric.ts bday.ts money.ts cmd.ts fuel.ts r.ts temp.ts solar.ts --bundle --platform=node --format=cjs --target=node20 --outdir=dist",
+    "bundle": "rm -rf dist && mkdir -p dist && esbuild phone_cli.ts i.ts status.ts ball.ts cal.ts w.ts cric.ts bday.ts money.ts cmd.ts fuel.ts r.ts temp.ts solar.ts --bundle --platform=node --format=cjs --target=node20 --alias:jsonc-parser=jsonc-parser/lib/esm/main.js --outdir=dist",
     "phone_cli": "pnpm build && node dist/phone_cli.js",
     "ball": "pnpm build && node dist/ball.js",
     "phone-cal": "pnpm build && node dist/cal.js",
@@ -52,6 +52,7 @@
     "@inquirer/prompts": "^8.5.2",
     "commander": "^14.0.1",
     "dotenv": "^17.2.3",
+    "jsonc-parser": "^3.3.1",
     "string-width": "4.2.3",
     "strip-ansi": "6.0.1",
     "zod": "^4.1.11"
