@@ -136,7 +136,7 @@ ball pl
   - disabled when output is non-interactive or `NO_COLOR` is set
 - Keyword table mode:
   - `ball pl` fetches and prints the Premier League table
-  - reads RapidAPI key from `~/.phone_cli.json` under `ball.rapidApiKey`
+  - uses ESPN standings; no API key is required
 
 ## cal
 
@@ -214,10 +214,7 @@ removes comments and trailing commas.
     "accountNumber": "A-00000000",
     "gasKwhPerUnit": 11.2
   },
-  "cric": {},
-  "ball": {
-    "rapidApiKey": "YOUR_RAPIDAPI_KEY"
-  }
+  "cric": {}
 }
 ```
 
