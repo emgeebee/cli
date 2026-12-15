@@ -2,6 +2,11 @@
 
 Small personal CLI tools (TypeScript, compiled to `dist/` via esbuild). See `README.md` for the full list of CLIs and usage.
 
+## Versioning
+
+- Bump the package version for every set of repository changes, including documentation and agent instructions. Use a patch bump by default; use a minor or major bump when appropriate for the change or explicitly requested.
+- Keep `package.json` and the root version fields in `package-lock.json` in sync. Do not bump again if the current change already includes a version bump.
+
 ## Cursor Cloud specific instructions
 
 - Package manager is `pnpm` (see `packageManager` in `package.json`). Node 22 and pnpm are preinstalled. The update script runs `pnpm install`.
