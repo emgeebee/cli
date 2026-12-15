@@ -33,7 +33,8 @@ export function launcherArgs(command: LauncherCommand): string[] {
 }
 
 export function runLauncherCommand(command: LauncherCommand): number {
-  const scriptPath = join(__dirname, `${command.cmd}.js`);
+  const entrypoint = command.cmd === "octo" ? "solar" : command.cmd;
+  const scriptPath = join(__dirname, `${entrypoint}.js`);
   const result = spawnSync(process.execPath, [scriptPath, ...launcherArgs(command)], {
     stdio: "inherit",
     env: childWrapperEnv(),

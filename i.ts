@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import "./lib/cliWrapper";
-import { input, select } from "@inquirer/prompts";
+import { input } from "@inquirer/prompts";
 
 import { LAUNCHER_COMMANDS, runLauncherCommand } from "./lib/commands";
 
@@ -30,15 +30,27 @@ async function main(): Promise<void> {
     throw new Error("Interactive picker requires a TTY.");
   }
 
-  const command = await select({
-    message: "Run which script?",
-    choices: COMMANDS.map((cmd) => ({
-      name: `${cmd.name} — ${cmd.description}`,
-      value: cmd.value,
-    })),
+  const label = (cmd: typeof COMMANDS[number]): string =>
+    [cmd.cmd, cmd.extraArgs].filter(Boolean).join(" ");
+  const suggest = (value: string): typeof COMMANDS[number] | undefined => {
+    const query = value.trim().toLowerCase();
+    if (!query) return undefined;
+    return COMMANDS.find((cmd) => label(cmd).toLowerCase() === query)
+      ?? COMMANDS.find((cmd) => label(cmd).toLowerCase().startsWith(query))
+      ?? COMMANDS.find((cmd) => `${cmd.name} ${cmd.description}`.toLowerCase().includes(query));
+  };
+  const command = await input({
+    message: "Run which script? (type to search, enter to accept)",
+    transformer: (value, { isFinal }) => {
+      const suggestion = suggest(value);
+      return !isFinal && suggestion
+        ? `${value} \x1b[2m→ ${label(suggestion)} — ${suggestion.description}\x1b[0m`
+        : value;
+    },
+    validate: (value) => suggest(value) ? true : "Type a matching command or description.",
   });
 
-  const selectedCommand = COMMANDS.find((cmd) => cmd.value === command);
+  const selectedCommand = suggest(command);
   if (!selectedCommand) {
     throw new Error("Unknown command selection.");
   }

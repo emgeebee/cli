@@ -82,7 +82,9 @@ money
 
 Running `phone-cli` or `l` without arguments opens the interactive command
 picker in a terminal. Without a TTY, it prints usage instead. Use
-`phone-cli --help` to display usage explicitly.
+`phone-cli --help` to display usage explicitly. In the picker, type a command
+or description to see a suggestion and press Enter to run it. `i` opens the
+same picker directly.
 
 Each CLI writes the package version to stderr when it starts, and the version
 and completion timestamp (UTC) when it exits. Command output, including piped

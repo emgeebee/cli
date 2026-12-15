@@ -48,7 +48,8 @@ function printUsage(): void {
   console.log("  temp   House temperature history (last 24h)");
   console.log("  status Clock, date, sunrise/sunset");
   console.log("");
-  console.log("Or run the interactive picker:");
+  console.log("Run the interactive picker (type to search):");
+  console.log("  npx @emgeebee/phone_cli");
   console.log("  npx @emgeebee/phone_cli i");
   console.log("  i");
   console.log("");

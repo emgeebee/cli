@@ -44,6 +44,44 @@ test("no arguments and help show usage without prompting in non-interactive use"
   }
 });
 
+const hasScript = process.platform === "linux" && spawnSync("script", ["--version"]).status === 0;
+
+test("interactive launchers suggest commands as the user types", { skip: !hasScript }, async () => {
+  for (const [entry, query] of [["phone_cli", "mon"], ["i", "MONTHLY"]]) {
+    const command = [process.execPath, path.join(dist, `${entry}.js`)]
+      .map((arg) => `'${arg.replaceAll("'", "'\\''")}'`).join(" ");
+    const child = spawn("script", ["-q", "-e", "-c", command, "/dev/null"], {
+      env: { ...env, TERM: "xterm", NO_COLOR: "1" },
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+    const steps = [
+      ["Run which script?", query],
+      ["money", "\r"],
+      ["Extra arguments", "\r"],
+    ];
+    let output = "";
+    let pending = "";
+    const timeout = setTimeout(() => child.kill("SIGKILL"), 10000);
+    child.stdout.on("data", (chunk) => {
+      output += chunk;
+      pending += chunk;
+      while (steps.length && pending.includes(steps[0][0])) {
+        const [expected, response] = steps.shift();
+        pending = pending.slice(pending.indexOf(expected) + expected.length);
+        child.stdin.write(response);
+      }
+    });
+    const [code, signal] = await new Promise((resolve, reject) => {
+      child.on("error", reject);
+      child.on("close", (exitCode, exitSignal) => resolve([exitCode, exitSignal]));
+    }).finally(() => clearTimeout(timeout));
+    assert.equal(signal, null, output);
+    assert.equal(code, 0, output);
+    assert.equal(steps.length, 0, output);
+    assert.doesNotMatch(output, /Use arrow keys/);
+  }
+});
+
 test("JSON output remains parseable and failures retain their status", () => {
   const result = run("r", ["search", "--stdin"], "");
   assert.notEqual(result.status, 0);
