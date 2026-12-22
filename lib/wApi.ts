@@ -366,6 +366,41 @@ function formatDayLength(sunrise?: string | null, sunset?: string | null): strin
   return `${hours}h ${String(mins).padStart(2, "0")}m`;
 }
 
+function dayLengthMinutes(sunrise?: string | null, sunset?: string | null): number | null {
+  const start = parseClockMinutes(sunrise);
+  const end = parseClockMinutes(sunset);
+  if (start == null || end == null || end < start) return null;
+  return end - start;
+}
+
+export function formatDaylightChange(
+  todayReport?: DailyReport,
+  targetReport?: DailyReport,
+): string {
+  const todayMinutes = dayLengthMinutes(todayReport?.sunrise, todayReport?.sunset);
+  const targetMinutes = dayLengthMinutes(targetReport?.sunrise, targetReport?.sunset);
+  if (todayMinutes == null || targetMinutes == null) return "unknown";
+
+  const diff = targetMinutes - todayMinutes;
+  if (diff === 0) return "no change";
+  return diff > 0 ? `${diff}m more` : `${Math.abs(diff)}m fewer`;
+}
+
+function addDaysToYmd(localDate: string, days: number): string {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(localDate);
+  if (!parts) return "";
+  const date = new Date(Date.UTC(
+    Number.parseInt(parts[1], 10),
+    Number.parseInt(parts[2], 10) - 1,
+    Number.parseInt(parts[3], 10) + days,
+  ));
+  return [
+    date.getUTCFullYear(),
+    String(date.getUTCMonth() + 1).padStart(2, "0"),
+    String(date.getUTCDate()).padStart(2, "0"),
+  ].join("-");
+}
+
 function formatPollen(report?: DailyReport): string {
   if (!report) return "-";
   const index = report.pollenIndex;
@@ -630,6 +665,16 @@ export async function buildFullWeatherLines(
         undefined,
         todayExtrasColWidthFns,
       ),
+    );
+    const tomorrowReport = reports.find(
+      (report) => report.localDate === addDaysToYmd(todayDate, 1),
+    );
+    const weekReport = reports.find(
+      (report) => report.localDate === addDaysToYmd(todayDate, 7),
+    );
+    lines.push(
+      `Daylight change: tomorrow ${formatDaylightChange(todayReport, tomorrowReport)}`
+      + ` // in 7 days ${formatDaylightChange(todayReport, weekReport)}`,
     );
     lines.push("");
 
