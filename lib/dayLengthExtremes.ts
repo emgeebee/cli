@@ -105,13 +105,22 @@ export function formatRelativeDayOffset(fromYmd: string, eventYmd: string): stri
   return `${Math.abs(days)}d ago`;
 }
 
+function formatDayLengthComparison(eventSeconds: number, todayMinutes: number | null): string {
+  if (todayMinutes == null) return "comparison unavailable";
+  const minutes = Math.round(eventSeconds / 60) - todayMinutes;
+  if (minutes === 0) return "same as today";
+  return `${formatDayLengthSeconds(Math.abs(minutes) * 60)} ${minutes > 0 ? "more" : "less"} than today`;
+}
+
 export function formatDayLengthExtremeLines(
   extremes: DayLengthExtremes,
   todayYmd: string,
+  todayDayLengthMinutes: number | null,
 ): string[] {
   return SEASON_EVENTS.map(({ key, label }) => {
     const event = extremes[key];
-    return `${label} (${formatRelativeDayOffset(todayYmd, event.date)}): ${formatDayLengthSeconds(event.dayLengthSeconds)}`;
+    const difference = formatDayLengthComparison(event.dayLengthSeconds, todayDayLengthMinutes);
+    return `${label} (${formatRelativeDayOffset(todayYmd, event.date)}): ${formatDayLengthSeconds(event.dayLengthSeconds)} (${difference})`;
   });
 }
 

@@ -184,6 +184,7 @@ w sw1a
 
 - Calls BBC weather aggregated forecast endpoint for a postcode district
 - Defaults to `cm2` when no postcode is supplied
+- Shows day lengths for the nearest solstices and equinoxes and how they compare with today
 - Prints a daily summary (up to 7 days):
   - weather type
   - low/high temperature in C

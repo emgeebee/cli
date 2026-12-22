@@ -683,7 +683,11 @@ export async function buildFullWeatherLines(
       todayDate,
     );
     const seasonLines = dayLengthExtremes
-      ? formatDayLengthExtremeLines(dayLengthExtremes, todayDate)
+      ? formatDayLengthExtremeLines(
+          dayLengthExtremes,
+          todayDate,
+          dayLengthMinutes(todayReport?.sunrise, todayReport?.sunset),
+        )
       : [];
     if (seasonLines.length > 0) {
       lines.push("Solstices and equinoxes", "", ...seasonLines, "");
